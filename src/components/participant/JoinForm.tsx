@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Users, ShieldCheck } from 'lucide-react';
-import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import {
-  DEMO_EVENT_CODE,
-  getDemoState,
-  isDemoModeEnabled,
-} from '../../lib/demoAdapter';
+import { supabase } from '../../lib/supabase';
 import type { EventRecord } from '../../types/database';
 import { cn } from '../../lib/utils';
 
@@ -34,16 +29,6 @@ export function JoinForm({ initialCode = '', onJoin }: JoinFormProps) {
     }
 
     let cancelled = false;
-    if (!isSupabaseConfigured && isDemoModeEnabled()) {
-      if (clean === DEMO_EVENT_CODE) {
-        setMatchedEvent(getDemoState().event);
-      } else {
-        setMatchedEvent(null);
-      }
-      setCheckingCode(false);
-      return;
-    }
-
     setCheckingCode(true);
     const timer = setTimeout(async () => {
       const { data } = await supabase
@@ -85,15 +70,7 @@ export function JoinForm({ initialCode = '', onJoin }: JoinFormProps) {
     setSubmitting(true);
     try {
       let targetEvent = matchedEvent;
-      if (!isSupabaseConfigured && isDemoModeEnabled()) {
-        if (cleanCode === DEMO_EVENT_CODE) {
-          targetEvent = getDemoState().event;
-        } else {
-          setError(`In Demo Mode, use room code "${DEMO_EVENT_CODE}".`);
-          setSubmitting(false);
-          return;
-        }
-      } else if (!targetEvent || targetEvent.code !== cleanCode) {
+      if (!targetEvent || targetEvent.code !== cleanCode) {
         const { data, error: evErr } = await supabase
           .from('events')
           .select('*')

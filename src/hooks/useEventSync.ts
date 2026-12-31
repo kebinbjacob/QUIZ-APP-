@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { getDemoState, isDemoEventId, subscribeDemoState } from '../lib/demoAdapter';
 import type {
   BroadcastSyncPayload,
   EventRecord,
@@ -29,16 +28,6 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
 
   const fetchAll = useCallback(async () => {
     if (!eventId) {
-      setLoading(false);
-      return;
-    }
-    if (isDemoEventId(eventId)) {
-      const demo = getDemoState();
-      setEvent(demo.event);
-      setParticipants([...demo.participants].sort((a, b) => b.score - a.score));
-      setQuestions(demo.questions);
-      setResponses(demo.responses);
-      setSubmissions(demo.submissions.filter((s) => s.approved));
       setLoading(false);
       return;
     }
@@ -83,10 +72,6 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
 
   const fetchQuestions = useCallback(async () => {
     if (!eventId) return;
-    if (isDemoEventId(eventId)) {
-      setQuestions(getDemoState().questions);
-      return;
-    }
     const { data } = await supabase
       .from('questions')
       .select('*')
@@ -97,10 +82,6 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
 
   const fetchParticipants = useCallback(async () => {
     if (!eventId) return;
-    if (isDemoEventId(eventId)) {
-      setParticipants([...getDemoState().participants].sort((a, b) => b.score - a.score));
-      return;
-    }
     const { data } = await supabase
       .from('participants')
       .select('*')
@@ -112,10 +93,6 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
 
   const fetchApprovedSubmissions = useCallback(async () => {
     if (!eventId) return;
-    if (isDemoEventId(eventId)) {
-      setSubmissions(getDemoState().submissions.filter((s) => s.approved));
-      return;
-    }
     const { data } = await supabase
       .from('submissions')
       .select('*')
@@ -131,16 +108,6 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
 
   useEffect(() => {
     if (!eventId) return;
-
-    if (isDemoEventId(eventId)) {
-      return subscribeDemoState((demo) => {
-        setEvent(demo.event);
-        setParticipants([...demo.participants].sort((a, b) => b.score - a.score));
-        setQuestions(demo.questions);
-        setResponses(demo.responses);
-        setSubmissions(demo.submissions.filter((s) => s.approved));
-      });
-    }
 
     const channel = supabase
       .channel(`event-sync:${eventId}`, {

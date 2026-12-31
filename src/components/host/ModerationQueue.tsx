@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, EyeOff, Gift, RefreshCw, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { getDemoState, isDemoEventId, saveDemoState, subscribeDemoState } from '../../lib/demoAdapter';
 import { cn } from '../../lib/utils';
 import type { SubmissionRecord } from '../../types/database';
 
@@ -25,10 +24,6 @@ export function ModerationQueue({
   const [filter, setFilter] = useState<'all' | 'pending' | 'blessing' | 'wall'>('all');
 
   const fetchAllSubmissions = useCallback(async () => {
-    if (isDemoEventId(eventId)) {
-      setItems(getDemoState().submissions);
-      return;
-    }
     setLoading(true);
     try {
       const { data, error } = await supabase.rpc('host_list_submissions', {
@@ -45,12 +40,6 @@ export function ModerationQueue({
 
   useEffect(() => {
     void fetchAllSubmissions();
-
-    if (isDemoEventId(eventId)) {
-      return subscribeDemoState((state) => {
-        setItems(state.submissions);
-      });
-    }
 
     // Poll periodically + listen to realtime inserts so pending items show immediately
     const channel = supabase
@@ -75,15 +64,6 @@ export function ModerationQueue({
   }, [eventId, fetchAllSubmissions]);
 
   const handleToggleApprove = async (sub: SubmissionRecord) => {
-    if (isDemoEventId(eventId)) {
-      const state = getDemoState();
-      state.submissions = state.submissions.map((item) =>
-        item.id === sub.id ? { ...item, approved: !sub.approved } : item
-      );
-      saveDemoState(state);
-      setItems(state.submissions);
-      return;
-    }
     const { data, error } = await supabase.rpc('host_moderate_submission', {
       p_event_id: eventId,
       p_pin: pin,
@@ -96,13 +76,6 @@ export function ModerationQueue({
   };
 
   const handleDelete = async (id: string) => {
-    if (isDemoEventId(eventId)) {
-      const state = getDemoState();
-      state.submissions = state.submissions.filter((item) => item.id !== id);
-      saveDemoState(state);
-      setItems(state.submissions);
-      return;
-    }
     const { error } = await supabase.rpc('host_delete_submission', {
       p_event_id: eventId,
       p_pin: pin,

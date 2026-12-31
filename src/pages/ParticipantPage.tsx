@@ -4,13 +4,6 @@ import confetti from 'canvas-confetti';
 import { Flame, LogOut, Sparkles, Trophy, Users } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
-  DEMO_EVENT_CODE,
-  DEMO_EVENT_ID,
-  demoJoinParticipant,
-  isDemoEventId,
-  isDemoModeEnabled,
-} from '../lib/demoAdapter';
-import {
   clearStoredParticipantSession,
   generateUuid,
   getStoredParticipantSession,
@@ -52,11 +45,9 @@ export function ParticipantPage() {
     participantId: session?.session_id || null,
   });
 
-  const demoActive = !isSupabaseConfigured && (isDemoModeEnabled() || routeCode?.toUpperCase() === DEMO_EVENT_CODE);
-
   // Ensure participant row exists in DB on reconnect / refresh
   useEffect(() => {
-    if (!session || isDemoEventId(session.event_id) || !isSupabaseConfigured) {
+    if (!session || !isSupabaseConfigured) {
       setRestoring(false);
       return;
     }
@@ -113,7 +104,7 @@ export function ParticipantPage() {
     }
   }, [event?.current_mode, currentParticipant, participants]);
 
-  if (!isSupabaseConfigured && !demoActive) {
+  if (!isSupabaseConfigured) {
     return <SetupNotice />;
   }
 
@@ -126,20 +117,6 @@ export function ParticipantPage() {
     name: string;
     team: string;
   }) => {
-    if (isDemoEventId(targetEvent.id)) {
-      const p = demoJoinParticipant(name, team);
-      const nextSession: StoredParticipantSession = {
-        session_id: p.id,
-        event_id: DEMO_EVENT_ID,
-        event_code: DEMO_EVENT_CODE,
-        name,
-        team,
-      };
-      saveStoredParticipantSession(nextSession);
-      setSession(nextSession);
-      return;
-    }
-
     const newSessionId = generateUuid();
     const { error } = await supabase.from('participants').insert({
       id: newSessionId,

@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Gift, Lock, Send, Sparkles } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { demoAddSubmission, isDemoEventId } from '../../lib/demoAdapter';
 import type { EventRecord, ParticipantRecord, SubmissionRecord } from '../../types/database';
 
 interface ParticipantBlessingViewProps {
@@ -39,17 +38,6 @@ export function ParticipantBlessingView({
     setSubmitting(true);
     setError(null);
     try {
-      if (isDemoEventId(event.id)) {
-        demoAddSubmission({
-          participantId: participant.id,
-          type: 'blessing',
-          authorName: anonymous ? null : participant.name,
-          content: trimmed,
-        });
-        setBlessingText('');
-        setSubmitted(true);
-        return;
-      }
       const { error: insertErr } = await supabase.from('submissions').insert({
         event_id: event.id,
         participant_id: participant.id,

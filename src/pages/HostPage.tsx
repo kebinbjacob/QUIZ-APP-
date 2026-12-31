@@ -13,20 +13,10 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Sparkles,
   Trophy,
   Unlock,
 } from 'lucide-react';
 import { DEFAULT_HOST_PIN, isSupabaseConfigured, supabase } from '../lib/supabase';
-import {
-  DEMO_EVENT_ID,
-  demoDistributeBlessings,
-  demoUpdateEvent,
-  getDemoState,
-  isDemoEventId,
-  isDemoModeEnabled,
-  resetDemoState,
-} from '../lib/demoAdapter';
 import {
   clearStoredHostAuth,
   cn,
@@ -35,7 +25,6 @@ import {
   getStoredHostAuth,
   saveStoredHostAuth,
 } from '../lib/utils';
-import { seedDemoEventData } from '../lib/demoSeed';
 import { useEventSync } from '../hooks/useEventSync';
 import type { EventMode, EventRecord, QuestionRecord } from '../types/database';
 import { SetupNotice } from '../components/SetupNotice';
@@ -66,21 +55,16 @@ export function HostPage() {
   const [newTeams, setNewTeams] = useState('Left Wing, Right Wing, Youth, Family');
   const [creating, setCreating] = useState(false);
 
-  const demoActive =
-    isDemoEventId(routeEventId) || (!isSupabaseConfigured && isDemoModeEnabled());
-
   // PIN unlock state for selected event
   const [pinInput, setPinInput] = useState('');
   const [verifiedPin, setVerifiedPin] = useState<string | null>(() => {
     if (!routeEventId) return null;
-    if (isDemoEventId(routeEventId)) return DEFAULT_HOST_PIN;
     return getStoredHostAuth(routeEventId)?.pin || null;
   });
   const [authError, setAuthError] = useState<string | null>(null);
 
   // Host UI controls
   const [bigScreenMode, setBigScreenMode] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [distributing, setDistributing] = useState(false);
   const [blessingMsg, setBlessingMsg] = useState<string | null>(null);
   const [statusToast, setStatusToast] = useState<string | null>(null);
@@ -102,13 +86,7 @@ export function HostPage() {
   });
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      if (isDemoModeEnabled()) {
-        setRecentEvents([getDemoState().event]);
-      }
-      setLoadingEvents(false);
-      return;
-    }
+    if (!isSupabaseConfigured) return;
     const loadEvents = async () => {
       setLoadingEvents(true);
       const { data } = await supabase
@@ -125,10 +103,6 @@ export function HostPage() {
   useEffect(() => {
     if (!routeEventId) {
       setVerifiedPin(null);
-      return;
-    }
-    if (isDemoEventId(routeEventId)) {
-      setVerifiedPin(DEFAULT_HOST_PIN);
       return;
     }
     const stored = getStoredHostAuth(routeEventId);
@@ -203,11 +177,6 @@ export function HostPage() {
       broadcastType: 'mode_change' | 'round_start' | 'round_reveal' = 'mode_change'
     ) => {
       if (!event || !verifiedPin) return;
-      if (isDemoEventId(event.id)) {
-        const updated = demoUpdateEvent(params);
-        setEvent(updated);
-        return;
-      }
       const { data, error } = await supabase.rpc('host_update_event', {
         p_event_id: event.id,
         p_pin: verifiedPin,
@@ -263,7 +232,7 @@ export function HostPage() {
     const targetType = event.current_mode === 'poll' ? 'poll' : 'quiz';
     const pool = questions.filter((q) => q.type === targetType);
     if (pool.length === 0) {
-      showToast(`No ${targetType} items available. Add some or load Demo Data.`);
+      showToast(`No ${targetType} items available. Add some in Questions & Polls.`);
       return;
     }
     const currIdx = pool.findIndex((q) => q.id === event.current_item_id);
@@ -311,42 +280,11 @@ export function HostPage() {
     await sendBroadcast({ type: 'questions_updated' });
   };
 
-  const handleSeedDemo = async () => {
-    if (!event || !verifiedPin) return;
-    if (isDemoEventId(event.id)) {
-      resetDemoState();
-      await refreshAll();
-      showToast('Demo event state refreshed with 5 quiz questions, 3 polls, and 10 sample players!');
-      return;
-    }
-    setSeeding(true);
-    try {
-      const res = await seedDemoEventData(event.id, verifiedPin, questions.length);
-      await refreshAll();
-      await sendBroadcast({ type: 'questions_updated' });
-      showToast(
-        `Loaded ${res.questionsAdded} questions/polls & ${res.submissionsAdded} sample wall/blessing notes!`
-      );
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to load demo data.');
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   const handleDistributeBlessings = async () => {
     if (!event) return;
     setDistributing(true);
     setBlessingMsg(null);
     try {
-      if (isDemoEventId(event.id)) {
-        const count = demoDistributeBlessings();
-        await refreshParticipants();
-        setBlessingMsg(
-          `Blessings distributed! ${count} participants now have a unique personal blessing ready.`
-        );
-        return;
-      }
       const { data, error } = await supabase.rpc('distribute_blessings', {
         event_uuid: event.id,
       });
@@ -367,12 +305,6 @@ export function HostPage() {
 
   const handleResetQuiz = async () => {
     if (!event || !verifiedPin) return;
-    if (isDemoEventId(event.id)) {
-      resetDemoState();
-      await refreshAll();
-      showToast('Demo event reset to initial sample state.');
-      return;
-    }
     const { error } = await supabase.rpc('host_reset_quiz', {
       p_event_id: event.id,
       p_pin: verifiedPin,
@@ -383,29 +315,8 @@ export function HostPage() {
     }
   };
 
-  if (!isSupabaseConfigured && !demoActive) {
+  if (!isSupabaseConfigured) {
     return <SetupNotice />;
-  }
-
-  // Fallback redirect if someone visits /host directly in demo mode
-  if (!routeEventId && demoActive) {
-    return (
-      <div className="min-h-screen bg-[#0f172a] text-slate-100 p-8 flex items-center justify-center">
-        <div className="max-w-md w-full rounded-3xl border border-slate-800 bg-slate-900 p-6 text-center space-y-4">
-          <h1 className="text-2xl font-extrabold text-white">Demo Host Console</h1>
-          <p className="text-sm text-slate-400">
-            Open the pre-loaded Watchnight Celebration 2027 demo event.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate(`/host/${DEMO_EVENT_ID}`)}
-            className="w-full min-h-[52px] rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold"
-          >
-            Open Demo Host Dashboard
-          </button>
-        </div>
-      </div>
-    );
   }
 
   // 1. Event Selector / Creator when on /host
@@ -685,16 +596,6 @@ export function HostPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleSeedDemo()}
-                disabled={seeding}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 text-xs font-extrabold text-amber-300"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                {seeding ? 'Seeding...' : 'Load Demo Data'}
-              </button>
-
               <button
                 type="button"
                 onClick={() => exportLeaderboardToCsv(event.title, event.code, participants)}

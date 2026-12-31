@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Heart, Lock, Send, Sparkles } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { demoAddSubmission, isDemoEventId } from '../../lib/demoAdapter';
 import { cn } from '../../lib/utils';
 import type { EventRecord, ParticipantRecord, SubmissionRecord } from '../../types/database';
 
@@ -39,17 +38,6 @@ export function ParticipantWallView({
     setSubmitting(true);
     setError(null);
     try {
-      if (isDemoEventId(event.id)) {
-        demoAddSubmission({
-          participantId: participant.id,
-          type: wallType,
-          authorName: anonymous ? null : participant.name,
-          content: trimmed,
-        });
-        setContent('');
-        setSentCount((c) => c + 1);
-        return;
-      }
       const { error: insertErr } = await supabase.from('submissions').insert({
         event_id: event.id,
         participant_id: participant.id,

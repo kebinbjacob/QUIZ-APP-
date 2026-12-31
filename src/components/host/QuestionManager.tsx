@@ -11,9 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { getDemoState, isDemoEventId, saveDemoState } from '../../lib/demoAdapter';
-import { BILINGUAL_BIBLE_QUIZ, importBilingualQuizToEvent } from '../../lib/bilingualBibleQuiz';
-import { cn, generateUuid, OPTION_LETTERS } from '../../lib/utils';
+import { importBilingualQuizToEvent } from '../../lib/bilingualBibleQuiz';
+import { cn, OPTION_LETTERS } from '../../lib/utils';
 import type { QuestionRecord, QuestionType } from '../../types/database';
 
 interface QuestionManagerProps {
@@ -65,30 +64,6 @@ export function QuestionManager({
     setImportingBilingual(true);
     setError(null);
     try {
-      if (isDemoEventId(eventId)) {
-        const state = getDemoState();
-        const existingLen = state.questions.length;
-        const added: QuestionRecord[] = BILINGUAL_BIBLE_QUIZ.map((q, idx) => ({
-          id: generateUuid(),
-          event_id: eventId,
-          type: 'quiz',
-          prompt: q.prompt,
-          prompt_ml: q.prompt_ml,
-          image_url: q.image_url,
-          options: q.options,
-          options_ml: q.options_ml,
-          correct_index: q.correct_index,
-          timer_sec: q.timer_sec,
-          points: q.points,
-          sort_order: existingLen + idx,
-          reveal_note: q.reveal_note,
-          reveal_note_ml: q.reveal_note_ml,
-        }));
-        state.questions = [...state.questions, ...added];
-        saveDemoState(state);
-        await onQuestionsChanged();
-        return;
-      }
       await importBilingualQuizToEvent(eventId, pin, questions.length);
       await onQuestionsChanged();
     } catch (err) {
@@ -147,34 +122,6 @@ export function QuestionManager({
         ? questions.find((q) => q.id === editing.id)?.sort_order ?? questions.length
         : questions.length;
 
-      if (isDemoEventId(eventId)) {
-        const state = getDemoState();
-        const item: QuestionRecord = {
-          id: editing.id || generateUuid(),
-          event_id: eventId,
-          type: editing.type,
-          prompt: editing.prompt.trim(),
-          image_url: editing.image_url.trim() || null,
-          options: cleanOptions,
-          correct_index:
-            editing.type === 'poll'
-              ? null
-              : Math.min(editing.correct_index, cleanOptions.length - 1),
-          timer_sec: editing.timer_sec,
-          points: editing.points,
-          sort_order: existingOrder,
-        };
-        if (editing.id) {
-          state.questions = state.questions.map((q) => (q.id === item.id ? item : q));
-        } else {
-          state.questions = [...state.questions, item];
-        }
-        saveDemoState(state);
-        setEditing(null);
-        await onQuestionsChanged();
-        return;
-      }
-
       const { error: rpcErr } = await supabase.rpc('host_upsert_question', {
         p_event_id: eventId,
         p_pin: pin,
@@ -203,13 +150,6 @@ export function QuestionManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (isDemoEventId(eventId)) {
-      const state = getDemoState();
-      state.questions = state.questions.filter((q) => q.id !== id);
-      saveDemoState(state);
-      await onQuestionsChanged();
-      return;
-    }
     const { error: delErr } = await supabase.rpc('host_delete_question', {
       p_event_id: eventId,
       p_pin: pin,
@@ -226,14 +166,6 @@ export function QuestionManager({
     const reordered = [...questions];
     const [moved] = reordered.splice(indexInFullList, 1);
     reordered.splice(targetIdx, 0, moved);
-
-    if (isDemoEventId(eventId)) {
-      const state = getDemoState();
-      state.questions = reordered.map((q, idx) => ({ ...q, sort_order: idx }));
-      saveDemoState(state);
-      await onQuestionsChanged();
-      return;
-    }
 
     const { error: moveErr } = await supabase.rpc('host_reorder_questions', {
       p_event_id: eventId,
@@ -442,7 +374,7 @@ export function QuestionManager({
       <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
         {visibleQuestions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
-            No questions or polls yet. Add one above or click &ldquo;Load Demo Data&rdquo;!
+            No questions or polls yet. Add one above or import the 12 EN/ML Bible Quiz questions!
           </div>
         ) : (
           visibleQuestions.map((q) => {

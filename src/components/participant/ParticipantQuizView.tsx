@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Lock, XCircle, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
-import { demoSubmitResponse, isDemoEventId } from '../../lib/demoAdapter';
 import { formatBilingualOption, formatBilingualPrompt } from '../../lib/bilingualBibleQuiz';
 import { cn, OPTION_LETTERS, OPTION_THEMES } from '../../lib/utils';
 import { useCountdown } from '../../hooks/useCountdown';
@@ -78,11 +77,6 @@ export function ParticipantQuizView({
     const responseMs = Math.max(0, Date.now() - startedMs);
 
     try {
-      if (isDemoEventId(event.id)) {
-        const resp = demoSubmitResponse(question.id, participant.id, choiceIndex, responseMs);
-        onResponseSubmitted(resp);
-        return;
-      }
       const { data, error } = await supabase.rpc('submit_response', {
         p_event_id: event.id,
         p_question_id: question.id,

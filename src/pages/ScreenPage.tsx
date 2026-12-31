@@ -1,13 +1,11 @@
 import { useParams } from 'react-router-dom';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { isDemoEventId, isDemoModeEnabled } from '../lib/demoAdapter';
 import { useEventSync } from '../hooks/useEventSync';
 import { SetupNotice } from '../components/SetupNotice';
 import { ProjectorStage } from '../components/host/ProjectorStage';
 
 export function ScreenPage() {
   const { eventId } = useParams<{ eventId: string }>();
-  const demoActive = isDemoEventId(eventId) && (isDemoModeEnabled() || !isSupabaseConfigured);
 
   const {
     event,
@@ -22,7 +20,7 @@ export function ScreenPage() {
     eventId: eventId || null,
   });
 
-  if (!isSupabaseConfigured && !demoActive) {
+  if (!isSupabaseConfigured) {
     return <SetupNotice />;
   }
 
