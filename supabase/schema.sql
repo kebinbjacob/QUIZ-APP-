@@ -759,7 +759,7 @@ begin
 end;
 $$;
 
--- Reset quiz scores and responses for an event (useful for re-running demo)
+-- Reset quiz responses, clear all participants, and return event to lobby
 create or replace function public.host_reset_quiz(
   p_event_id uuid,
   p_pin text
@@ -772,7 +772,13 @@ as $$
 begin
   perform public.assert_host_pin(p_event_id, p_pin);
   delete from public.responses where event_id = p_event_id;
-  update public.participants set score = 0, streak = 0 where event_id = p_event_id;
+  delete from public.participants where event_id = p_event_id;
+  update public.events
+  set current_mode = 'lobby',
+      round_state = 'waiting',
+      round_started_at = null,
+      submissions_locked = false
+  where id = p_event_id;
 end;
 $$;
 

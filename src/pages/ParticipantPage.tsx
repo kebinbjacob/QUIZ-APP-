@@ -94,6 +94,19 @@ export function ParticipantPage() {
     };
   }, [session, refreshParticipants]);
 
+  // Return participant cleanly to Join screen when host resets the quiz
+  useEffect(() => {
+    const handleQuizReset = () => {
+      clearStoredParticipantSession();
+      setSession(null);
+      setResponses([]);
+    };
+    window.addEventListener('sanctuary-quiz-reset', handleQuizReset);
+    return () => {
+      window.removeEventListener('sanctuary-quiz-reset', handleQuizReset);
+    };
+  }, [setResponses]);
+
   // Celebration confetti on results screen
   useEffect(() => {
     if (event?.current_mode === 'results' && currentParticipant) {

@@ -206,6 +206,7 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
             prev
               ? {
                   ...prev,
+                  title: msg.title ?? prev.title,
                   current_mode: msg.mode ?? prev.current_mode,
                   current_item_id: msg.itemId !== undefined ? msg.itemId : prev.current_item_id,
                   round_state: msg.roundState ?? prev.round_state,
@@ -218,6 +219,21 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
                 }
               : prev
           );
+        } else if (msg.type === 'quiz_reset') {
+          setResponses([]);
+          setParticipants([]);
+          setEvent((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  current_mode: 'lobby',
+                  round_state: 'waiting',
+                  round_started_at: null,
+                  submissions_locked: false,
+                }
+              : prev
+          );
+          window.dispatchEvent(new CustomEvent('sanctuary-quiz-reset'));
         } else if (msg.type === 'blessings_distributed') {
           void fetchParticipants();
           void fetchApprovedSubmissions();
@@ -270,6 +286,9 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
           } else if (payload.eventType === 'DELETE') {
             const removed = payload.old as { id: string };
             setParticipants((prev) => prev.filter((p) => p.id !== removed.id));
+            if (participantId && removed.id === participantId) {
+              window.dispatchEvent(new CustomEvent('sanctuary-quiz-reset'));
+            }
           }
         }
       )
@@ -322,7 +341,14 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [eventId, fetchApprovedSubmissions, fetchParticipants, fetchQuestions, fetchResponses]);
+  }, [
+    eventId,
+    participantId,
+    fetchApprovedSubmissions,
+    fetchParticipants,
+    fetchQuestions,
+    fetchResponses,
+  ]);
 
   const sendBroadcast = useCallback(async (payload: BroadcastSyncPayload) => {
     if (!channelRef.current) return;

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Check,
   ChevronRight,
   Download,
+  Edit3,
   ExternalLink,
   Eye,
   KeyRound,
@@ -15,6 +17,7 @@ import {
   RotateCcw,
   Trophy,
   Unlock,
+  X,
 } from 'lucide-react';
 import { DEFAULT_HOST_PIN, isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -72,6 +75,9 @@ export function HostPage() {
 
   // Host UI controls
   const [bigScreenMode, setBigScreenMode] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [distributing, setDistributing] = useState(false);
   const [blessingMsg, setBlessingMsg] = useState<string | null>(null);
   const [statusToast, setStatusToast] = useState<string | null>(null);
@@ -180,6 +186,7 @@ export function HostPage() {
   const updateEventState = useCallback(
     async (
       params: {
+        title?: string;
         mode?: EventMode;
         itemId?: string | null;
         roundState?: 'waiting' | 'active' | 'revealed';
@@ -194,6 +201,7 @@ export function HostPage() {
       const { data, error } = await supabase.rpc('host_update_event', {
         p_event_id: event.id,
         p_pin: verifiedPin,
+        p_title: params.title ?? null,
         p_current_mode: params.mode ?? null,
         p_current_item_id: params.itemId ?? null,
         p_round_state: params.roundState ?? null,
@@ -211,6 +219,7 @@ export function HostPage() {
         setEvent(updated);
         await sendBroadcast({
           type: broadcastType,
+          title: updated.title,
           mode: updated.current_mode,
           itemId: updated.current_item_id,
           roundState: updated.round_state,
@@ -317,16 +326,29 @@ export function HostPage() {
     }
   };
 
+  const handleSaveTitle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = titleDraft.trim();
+    if (!trimmed) return;
+    await updateEventState({ title: trimmed });
+    setEditingTitle(false);
+    showToast('Event name updated!');
+  };
+
   const handleResetQuiz = async () => {
     if (!event || !verifiedPin) return;
     const { error } = await supabase.rpc('host_reset_quiz', {
       p_event_id: event.id,
       p_pin: verifiedPin,
     });
-    if (!error) {
-      await refreshAll();
-      showToast('Quiz scores and responses reset to 0.');
+    if (error) {
+      showToast(error.message);
+      return;
     }
+    setConfirmingReset(false);
+    await sendBroadcast({ type: 'quiz_reset' });
+    await refreshAll();
+    showToast('Quiz, responses, and all participants have been reset.');
   };
 
   if (!isSupabaseConfigured) {
@@ -621,7 +643,49 @@ export function HostPage() {
                 <ArrowLeft className="h-4 w-4" />
               </Link>
               <div>
-                <h1 className="text-lg font-extrabold text-white">{event.title}</h1>
+                {editingTitle ? (
+                  <form onSubmit={(e) => void handleSaveTitle(e)} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      autoFocus
+                      required
+                      maxLength={80}
+                      value={titleDraft}
+                      onChange={(e) => setTitleDraft(e.target.value)}
+                      className="rounded-lg border border-amber-400/60 bg-slate-900 px-2.5 py-1 text-sm font-bold text-white focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-emerald-500 hover:bg-emerald-400 p-1.5 text-slate-950"
+                      title="Save event name"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingTitle(false)}
+                      className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white"
+                      title="Cancel"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </form>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-lg font-extrabold text-white">{event.title}</h1>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTitleDraft(event.title);
+                        setEditingTitle(true);
+                      }}
+                      className="rounded-lg p-1 text-slate-400 hover:text-amber-300 hover:bg-slate-800"
+                      title="Edit Event Name"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
                 <p className="text-xs text-slate-400">
                   Code: <span className="font-bold text-amber-300">{event.code}</span> •{' '}
                   <span className="tabular-nums">{participants.length}</span> players online
@@ -638,14 +702,36 @@ export function HostPage() {
                 <Download className="h-3.5 w-3.5" /> Export CSV
               </button>
 
-              <button
-                type="button"
-                onClick={() => void handleResetQuiz()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:text-rose-300 px-3 py-2 text-xs font-bold text-slate-300"
-                title="Reset quiz scores & responses"
-              >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset Quiz
-              </button>
+              {confirmingReset ? (
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/50 bg-rose-950/60 px-2.5 py-1.5">
+                  <span className="text-xs font-bold text-rose-200">
+                    Reset quiz &amp; all players?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleResetQuiz()}
+                    className="rounded-lg bg-rose-500 hover:bg-rose-400 px-2.5 py-1 text-xs font-extrabold text-white"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingReset(false)}
+                    className="rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-300 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingReset(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:text-rose-300 px-3 py-2 text-xs font-bold text-slate-300"
+                  title="Reset quiz, responses, and all participants"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset Quiz
+                </button>
+              )}
 
               <button
                 type="button"

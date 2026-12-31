@@ -84,7 +84,9 @@ export interface BroadcastSyncPayload {
     | 'blessings_distributed'
     | 'questions_updated'
     | 'response_submitted'
-    | 'submission_added';
+    | 'submission_added'
+    | 'quiz_reset';
+  title?: string;
   mode?: EventMode;
   itemId?: string | null;
   roundState?: RoundState;
