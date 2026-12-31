@@ -11,7 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { importBilingualQuizToEvent } from '../../lib/bilingualBibleQuiz';
+import {
+  BILINGUAL_BIBLE_QUIZ,
+  FULL_22_BIBLE_QUIZ,
+  HARDER_BIBLE_QUIZ,
+  importQuizBankToEvent,
+  type BilingualQuizItem,
+} from '../../lib/bilingualBibleQuiz';
 import { cn, OPTION_LETTERS } from '../../lib/utils';
 import type { QuestionRecord, QuestionType } from '../../types/database';
 
@@ -54,28 +60,34 @@ export function QuestionManager({
   onQuestionsChanged,
   onLaunchQuestion,
 }: QuestionManagerProps) {
-  const [filter, setFilter] = useState<'all' | QuestionType>('all');
+  const [filter, setFilter] = useState<'all' | QuestionType | 'picture' | 'harder'>('all');
   const [editing, setEditing] = useState<QuestionDraft | null>(null);
   const [saving, setSaving] = useState(false);
-  const [importingBilingual, setImportingBilingual] = useState(false);
+  const [importingBank, setImportingBank] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleImportBilingual = async () => {
-    setImportingBilingual(true);
+  const handleImportBank = async (bankKey: string, items: BilingualQuizItem[]) => {
+    setImportingBank(bankKey);
     setError(null);
     try {
-      await importBilingualQuizToEvent(eventId, pin, questions.length);
+      await importQuizBankToEvent(eventId, pin, items, questions.length);
       await onQuestionsChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to import bilingual quiz.');
+      setError(err instanceof Error ? err.message : 'Failed to import quiz bank.');
     } finally {
-      setImportingBilingual(false);
+      setImportingBank(null);
     }
   };
 
-  const visibleQuestions = questions.filter((q) =>
-    filter === 'all' ? true : q.type === filter
-  );
+  const isHarderQuestion = (q: QuestionRecord) =>
+    q.type === 'quiz' && (q.points >= 1500 || (!q.image_url && q.sort_order >= 13));
+
+  const visibleQuestions = questions.filter((q) => {
+    if (filter === 'all') return true;
+    if (filter === 'picture') return q.type === 'quiz' && !isHarderQuestion(q);
+    if (filter === 'harder') return isHarderQuestion(q);
+    return q.type === filter;
+  });
 
   const startNew = (type: QuestionType) => {
     setError(null);
@@ -190,12 +202,30 @@ export function QuestionManager({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={importingBilingual}
-            onClick={() => void handleImportBilingual()}
+            disabled={importingBank !== null}
+            onClick={() => void handleImportBank('picture', BILINGUAL_BIBLE_QUIZ)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 px-3 py-2 text-xs font-extrabold text-sky-200 disabled:opacity-50"
           >
             <Languages className="h-4 w-4" />
-            {importingBilingual ? 'Importing...' : '+12 EN/ML Bible Quiz'}
+            {importingBank === 'picture' ? 'Importing...' : '+12 Picture (Q1–Q12)'}
+          </button>
+          <button
+            type="button"
+            disabled={importingBank !== null}
+            onClick={() => void handleImportBank('harder', HARDER_BIBLE_QUIZ)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-purple-500/15 hover:bg-purple-500/25 px-3 py-2 text-xs font-extrabold text-purple-200 disabled:opacity-50"
+          >
+            <Languages className="h-4 w-4" />
+            {importingBank === 'harder' ? 'Importing...' : '+10 Harder (Q13–Q22)'}
+          </button>
+          <button
+            type="button"
+            disabled={importingBank !== null}
+            onClick={() => void handleImportBank('full22', FULL_22_BIBLE_QUIZ)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 text-xs font-extrabold text-amber-200 disabled:opacity-50"
+          >
+            <Languages className="h-4 w-4" />
+            {importingBank === 'full22' ? 'Importing...' : '+22 Full Bank'}
           </button>
           <button
             type="button"
@@ -215,8 +245,8 @@ export function QuestionManager({
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2">
-        {(['all', 'quiz', 'poll'] as const).map((tab) => (
+      <div className="flex flex-wrap items-center gap-2">
+        {(['all', 'quiz', 'picture', 'harder', 'poll'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -232,7 +262,11 @@ export function QuestionManager({
               ? `All (${questions.length})`
               : tab === 'quiz'
                 ? `Quiz (${questions.filter((q) => q.type === 'quiz').length})`
-                : `Polls (${questions.filter((q) => q.type === 'poll').length})`}
+                : tab === 'picture'
+                  ? `Picture (${questions.filter((q) => q.type === 'quiz' && !isHarderQuestion(q)).length})`
+                  : tab === 'harder'
+                    ? `Harder (${questions.filter((q) => isHarderQuestion(q)).length})`
+                    : `Polls (${questions.filter((q) => q.type === 'poll').length})`}
           </button>
         ))}
       </div>

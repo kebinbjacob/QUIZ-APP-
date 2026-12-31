@@ -2,9 +2,10 @@ import { supabase } from './supabase';
 
 export interface BilingualQuizItem {
   type: 'quiz';
+  section: 'picture' | 'harder';
   prompt: string;
   prompt_ml: string;
-  image_url: string;
+  image_url: string | null;
   options: string[];
   options_ml: string[];
   correct_index: number;
@@ -18,6 +19,7 @@ export interface BilingualQuizItem {
 export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Who is this Bible leader?',
     prompt_ml: 'ഈ ബൈബിൾ നേതാവ് ആരാണ്?',
     image_url: '/assets/quiz/q1.jpg',
@@ -34,6 +36,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Which miracle does this picture represent?',
     prompt_ml: 'ഈ ചിത്രം ഏത് അത്ഭുതത്തെയാണ് സൂചിപ്പിക്കുന്നത്?',
     image_url: '/assets/quiz/q2.jpg',
@@ -60,6 +63,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Which Old Testament book do these clues point to?',
     prompt_ml: 'ഈ സൂചനകൾ ഏത് പഴയനിയമ പുസ്തകത്തെയാണ് ചൂണ്ടിക്കാണിക്കുന്നത്?',
     image_url: '/assets/quiz/q3.jpg',
@@ -76,6 +80,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Which parable of Jesus is shown here?',
     prompt_ml: 'യേശുവിന്റെ ഏത് ഉപമയാണ് ഇവിടെ കാണിച്ചിരിക്കുന്നത്?',
     image_url: '/assets/quiz/q4.jpg',
@@ -97,6 +102,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'How many stones did David pick up from the brook before facing Goliath?',
     prompt_ml:
       'ഗോലിയാത്തിനെ നേരിടുന്നതിന് മുമ്പ് ദാവീദ് തോട്ടിൽ നിന്ന് എത്ര കല്ലുകളാണ് എടുത്തത്?',
@@ -114,6 +120,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Who sent this dove out to check if the floodwaters had receded?',
     prompt_ml:
       'പ്രളയജലം വറ്റിയോ എന്നറിയാൻ ഈ പ്രാവിനെ പുറത്തേക്ക് അയച്ചത് ആരാണ്?',
@@ -131,6 +138,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Who gave this famous multicolored coat to Joseph?',
     prompt_ml: 'യോസേഫിന് ഈ പ്രസിദ്ധമായ പലനിറമുള്ള അങ്കി നൽകിയത് ആരാണ്?',
     image_url: '/assets/quiz/q7.jpg',
@@ -147,6 +155,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Who climbed this tree just to catch a glimpse of Jesus?',
     prompt_ml: 'യേശുവിനെ ഒന്ന് കാണാൻ വേണ്ടി ഈ മരത്തിൽ കയറിയത് ആരാണ്?',
     image_url: '/assets/quiz/q8.jpg',
@@ -163,6 +172,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt:
       'At which event did Jesus perform His first recorded miracle using these six stone jars?',
     prompt_ml:
@@ -191,6 +201,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Which disciple did Jesus warn before the rooster crowed?',
     prompt_ml: 'കോഴി കൂവുന്നതിന് മുമ്പ് യേശു മുന്നറിയിപ്പ് നൽകിയത് ഏത് ശിഷ്യനോടാണ്?',
     image_url: '/assets/quiz/q10.jpg',
@@ -207,6 +218,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'Who was the first person to see the risen Jesus outside this tomb?',
     prompt_ml: 'ഈ ഒഴിഞ്ഞ കല്ലറയ്ക്ക് പുറത്ത് ഉയിർത്തെഴുന്നേറ്റ യേശുവിനെ ആദ്യം കണ്ടത് ആരാണ്?',
     image_url: '/assets/quiz/q11.jpg',
@@ -223,6 +235,7 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
   },
   {
     type: 'quiz',
+    section: 'picture',
     prompt: 'In Ephesians 6, what spiritual protection does the Shield represent?',
     prompt_ml:
       'എഫെസ്യർ 6-ാം അധ്യായപ്രകാരം പരിച ഏത് ആത്മീയ സംരക്ഷണത്തെയാണ് സൂചിപ്പിക്കുന്നത്?',
@@ -238,6 +251,224 @@ export const BILINGUAL_BIBLE_QUIZ: BilingualQuizItem[] = [
     reveal_note_ml:
       "വിശ്വാസം എന്ന പരിച (എഫെസ്യർ 6:16) — 'ദുഷ്ടന്റെ തീയമ്പുകളെയെല്ലാം കെടുക്കുവാൻ കഴിയുന്ന വിശ്വാസം എന്ന പരിച എടുത്തുകൊൾവിൻ.'",
   },
+];
+
+export const HARDER_BIBLE_QUIZ: BilingualQuizItem[] = [
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'During Belshazzar’s feast, which word written on the wall meant "You have been weighed on the scales and found wanting"?',
+    prompt_ml:
+      'ബേൽശസ്സറിന്റെ വിരുന്നിൽ ചുമരിൽ എഴുതപ്പെട്ട ഏത് വാക്കിനാണ് "നിന്നെ ത്രാസിൽ തൂക്കി കുറവുള്ളവനായി കണ്ടിരിക്കുന്നു" എന്നർത്ഥം?',
+    image_url: null,
+    options: ['MENE', 'TEKEL', 'PARSIN', 'UPHARSIN'],
+    options_ml: ['മേനേ', 'തെക്കേൽ', 'പർസീൻ', 'ഉഫർസീൻ'],
+    correct_index: 1,
+    timer_sec: 25,
+    points: 1500,
+    sort_order: 13,
+    reveal_note:
+      'TEKEL (Daniel 5:25–27) — Weighed on the scales and found wanting.',
+    reveal_note_ml:
+      'തെക്കേൽ (ദാനിയേൽ 5:25–27) — ത്രാസിൽ തൂക്കി കുറവുള്ളവനായി കണ്ടിരിക്കുന്നു.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'According to Hebrews 9:4, whose budding almond staff was kept inside the Ark of the Covenant?',
+    prompt_ml:
+      'എബ്രായർ 9:4 പ്രകാരം നിയമപെട്ടകത്തിനുള്ളിൽ സൂക്ഷിച്ചിരുന്ന തളിർത്ത ബദാം വടി ആരുടേതായിരുന്നു?',
+    image_url: null,
+    options: ['Moses', 'Joshua', 'Aaron', 'Eleazar'],
+    options_ml: ['മോശയുടെ', 'യോശുവയുടെ', 'അഹരോന്റെ', 'എലെയാസാറിന്റെ'],
+    correct_index: 2,
+    timer_sec: 25,
+    points: 1500,
+    sort_order: 14,
+    reveal_note:
+      "Aaron (Hebrews 9:4) — Aaron's budding almond staff.",
+    reveal_note_ml:
+      'അഹരോന്റെ (എബ്രായർ 9:4) — തളിർത്ത ബദാം വടി.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'Which king of Judah broke into pieces the bronze serpent Moses had made, calling it Nehushtan?',
+    prompt_ml:
+      'ജനങ്ങൾ ആരാധിച്ചതിനാൽ മോശ ഉണ്ടാക്കിയ താമ്രസർപ്പത്തെ തകർത്ത് "നെഹുഷ്ഥാൻ" എന്ന് വിളിച്ച യെഹൂദാ രാജാവ് ആരാണ്?',
+    image_url: null,
+    options: ['Josiah', 'Hezekiah', 'Jehoshaphat', 'Asa'],
+    options_ml: ['യോശീയാവ്', 'ഹിസ്കീയാവ്', 'യെഹോശാഫാത്ത്', 'ആസാ'],
+    correct_index: 1,
+    timer_sec: 25,
+    points: 1500,
+    sort_order: 15,
+    reveal_note:
+      'Hezekiah (2 Kings 18:4) — He destroyed the bronze serpent and named it Nehushtan.',
+    reveal_note_ml:
+      'ഹിസ്കീയാവ് (2 രാജാക്കന്മാർ 18:4) — താമ്രസർപ്പത്തെ തകർത്ത് നെഹുഷ്ഥാൻ എന്ന് വിളിച്ചു.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'What coin did Peter find inside the fish’s mouth to pay the temple tax for both Jesus and himself?',
+    prompt_ml:
+      'യേശുവിനും തനിക്കും വേണ്ടി ദേവാലയനികുതി കൊടുക്കാൻ പത്രോസ് മീനിന്റെ വായിൽ നിന്ന് കണ്ടെത്തിയ നാണയം ഏതാണ്?',
+    image_url: null,
+    options: [
+      'Denarius',
+      'Four-drachma coin (Stater)',
+      'Two copper lepta',
+      'Gold talent',
+    ],
+    options_ml: [
+      'ദെനാരിയോസ്',
+      'ഒരു സ്താതേർ (നാല് ദ്രഹ്മ നാണയം)',
+      'രണ്ട് ചെമ്പ് കാശ്',
+      'സ്വർണ്ണ താലന്ത്',
+    ],
+    correct_index: 1,
+    timer_sec: 25,
+    points: 1500,
+    sort_order: 16,
+    reveal_note:
+      'Four-drachma coin / Stater (Matthew 17:27) — Paid the temple tax for both Jesus and Peter.',
+    reveal_note_ml:
+      'ഒരു സ്താതേർ / നാല് ദ്രഹ്മ നാണയം (മത്തായി 17:27) — യേശുവിനും പത്രോസിനും വേണ്ടിയുള്ള നികുതി.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'Which prophet saw the vision of the Valley of Dry Bones coming back to life?',
+    prompt_ml:
+      'ഉണങ്ങിയ അസ്ഥികളുടെ താഴ്വര ജീവൻ പ്രാപിക്കുന്ന ദർശനം കണ്ട പ്രവാചകൻ ആരാണ്?',
+    image_url: null,
+    options: ['Isaiah', 'Jeremiah', 'Ezekiel', 'Daniel'],
+    options_ml: ['യെശയ്യാവ്', 'യിരെമ്യാവ്', 'യെഹെസ്കേൽ', 'ദാനിയേൽ'],
+    correct_index: 2,
+    timer_sec: 20,
+    points: 1500,
+    sort_order: 17,
+    reveal_note:
+      'Ezekiel (Ezekiel 37:1–10) — Prophesied to the dry bones in the valley.',
+    reveal_note_ml:
+      'യെഹെസ്കേൽ (യെഹെസ്കേൽ 37:1–10) — ഉണങ്ങിയ അസ്ഥികളുടെ താഴ്വര.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'In which city did a midnight earthquake open prison doors while Paul and Silas prayed and sang hymns?',
+    prompt_ml:
+      'പൗലോസും ശീലാസും പ്രാർത്ഥിക്കുകയും പാടുകയും ചെയ്തപ്പോൾ അർദ്ധരാത്രിയിലെ ഭൂകമ്പത്തിൽ കാരാഗൃഹവാതിലുകൾ തുറന്നുപോയ നഗരം ഏതാണ്?',
+    image_url: null,
+    options: ['Thessalonica', 'Ephesus', 'Philippi', 'Corinth'],
+    options_ml: ['തെസ്സലൊനീക്യ', 'എഫെസൊസ്', 'ഫിലിപ്പി', 'കൊരിന്ത്'],
+    correct_index: 2,
+    timer_sec: 20,
+    points: 1500,
+    sort_order: 18,
+    reveal_note:
+      'Philippi (Acts 16:25–26) — Paul & Silas sang hymns at midnight before the earthquake.',
+    reveal_note_ml:
+      'ഫിലിപ്പി (അപ്പോസ്തലപ്രവൃത്തികൾ 16:25–26) — പൗലോസും ശീലാസും കാരാഗൃഹത്തിൽ സ്തുതിഗീതങ്ങൾ പാടി.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'Which prophet miraculously multiplied a widow’s jar of oil until every borrowed vessel was full?',
+    prompt_ml:
+      'ഒരു വിധവയുടെ കൈവശമുണ്ടായിരുന്ന എണ്ണ കടം വാങ്ങിയ എല്ലാ പാത്രങ്ങളും നിറയുന്നതുവരെ അത്ഭുതകരമായി വർദ്ധിപ്പിച്ച പ്രവാചകൻ ആരാണ്?',
+    image_url: null,
+    options: ['Elijah', 'Elisha', 'Samuel', 'Nathan'],
+    options_ml: ['ഏലിയാവ്', 'എലീശ', 'ശമൂവേൽ', 'നാഥാൻ'],
+    correct_index: 1,
+    timer_sec: 20,
+    points: 1500,
+    sort_order: 19,
+    reveal_note:
+      "Elisha (2 Kings 4:1–7) — Multiplied the widow's olive oil to pay her debts.",
+    reveal_note_ml:
+      'എലീശ (2 രാജാക്കന്മാർ 4:1–7) — വിധവയുടെ എണ്ണ വർദ്ധിപ്പിച്ചു.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'How many total branches (center shaft plus side branches) did the Tabernacle’s golden lampstand have?',
+    prompt_ml:
+      'സമാഗമനകൂടാരത്തിലെ പൊൻനിലവിളക്കിന് (നടുവിലെ തണ്ടും ശാഖകളും ചേർത്ത്) ആകെ എത്ര ശാഖകൾ ഉണ്ടായിരുന്നു?',
+    image_url: null,
+    options: ['3', '5', '7', '12'],
+    options_ml: ['3', '5', '7', '12'],
+    correct_index: 2,
+    timer_sec: 20,
+    points: 1500,
+    sort_order: 20,
+    reveal_note:
+      '7 (Exodus 25:31–37) — 1 center shaft + 6 side branches.',
+    reveal_note_ml:
+      '7 (പുറപ്പാട് 25:31–37) — നടുവിലെ തണ്ട് + 6 ശാഖകൾ.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'Who fell asleep during Paul’s long sermon in Troas and fell from a third-story window?',
+    prompt_ml:
+      'ത്രോവാസിൽ പൗലോസിന്റെ പ്രസംഗത്തിനിടെ ഉറങ്ങി മൂന്നാം നിലയിലെ ജനാലയിൽ നിന്ന് താഴെ വീണ യുവാവ് ആരാണ്?',
+    image_url: null,
+    options: ['Tychicus', 'Aristarchus', 'Eutychus', 'Onesimus'],
+    options_ml: ['തിഹിക്കൊസ്', 'അരിസ്തർക്കൊസ്', 'യൂത്തിക്കൊസ്', 'ഒനേസിമൊസ്'],
+    correct_index: 2,
+    timer_sec: 20,
+    points: 1500,
+    sort_order: 21,
+    reveal_note:
+      'Eutychus (Acts 20:9) — Restored to life in Troas.',
+    reveal_note_ml:
+      'യൂത്തിക്കൊസ് (അപ്പോസ്തലപ്രവൃത്തികൾ 20:9) — ത്രോവാസിൽ ജീവനോടെ എഴുന്നേറ്റു.',
+  },
+  {
+    type: 'quiz',
+    section: 'harder',
+    prompt:
+      'In Revelation 5, who alone was found worthy to open the scroll and its seven seals?',
+    prompt_ml:
+      'വെളിപാട് 5-ാം അധ്യായത്തിൽ ചുരുളിന്റെ ഏഴ് മുദ്രകൾ പൊട്ടിക്കുവാൻ യോഗ്യനായി കാണപ്പെട്ടത് ആരാണ്?',
+    image_url: null,
+    options: [
+      'Archangel Michael',
+      'The Lamb (Lion of Judah)',
+      'The 24 Elders',
+      'The 4 Living Creatures',
+    ],
+    options_ml: [
+      'പ്രധാനദൂതൻ മീഖായേൽ',
+      'കുഞ്ഞാട് (യൂദാഗോത്രത്തിലെ സിംഹം)',
+      'ഇരുപത്തിനാല് മൂപ്പന്മാർ',
+      'നാല് ജീവികൾ',
+    ],
+    correct_index: 1,
+    timer_sec: 20,
+    points: 1500,
+    sort_order: 22,
+    reveal_note:
+      'The Lamb / Lion of Judah (Revelation 5:5–9) — Worthy to open the 7 seals.',
+    reveal_note_ml:
+      'കുഞ്ഞാട് / യൂദാഗോത്രത്തിലെ സിംഹം (വെളിപാട് 5:5–9) — ഏഴ് മുദ്രകൾ പൊട്ടിക്കുവാൻ യോഗ്യൻ.',
+  },
+];
+
+export const FULL_22_BIBLE_QUIZ: BilingualQuizItem[] = [
+  ...BILINGUAL_BIBLE_QUIZ,
+  ...HARDER_BIBLE_QUIZ,
 ];
 
 export function formatBilingualPrompt(q: {
@@ -265,14 +496,15 @@ export function formatBilingualOption(
   return optionEn;
 }
 
-export async function importBilingualQuizToEvent(
+export async function importQuizBankToEvent(
   eventId: string,
   pin: string,
+  items: BilingualQuizItem[],
   startingOrder = 0
 ): Promise<number> {
   let count = 0;
-  for (let i = 0; i < BILINGUAL_BIBLE_QUIZ.length; i++) {
-    const q = BILINGUAL_BIBLE_QUIZ[i];
+  for (let i = 0; i < items.length; i++) {
+    const q = items[i];
     const bilingualPrompt = `${q.prompt}\n${q.prompt_ml}`;
     const bilingualOptions = q.options.map(
       (opt, idx) => `${opt} (${q.options_ml[idx]})`
@@ -289,10 +521,18 @@ export async function importBilingualQuizToEvent(
       p_correct_index: q.correct_index,
       p_timer_sec: q.timer_sec,
       p_points: q.points,
-      p_sort_order: startingOrder + i,
+      p_sort_order: startingOrder + i + 1,
     });
     if (error) throw error;
     count++;
   }
   return count;
+}
+
+export async function importBilingualQuizToEvent(
+  eventId: string,
+  pin: string,
+  startingOrder = 0
+): Promise<number> {
+  return importQuizBankToEvent(eventId, pin, BILINGUAL_BIBLE_QUIZ, startingOrder);
 }

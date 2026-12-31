@@ -18,6 +18,12 @@ import {
 } from 'lucide-react';
 import { DEFAULT_HOST_PIN, isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
+  BILINGUAL_BIBLE_QUIZ,
+  FULL_22_BIBLE_QUIZ,
+  HARDER_BIBLE_QUIZ,
+  importQuizBankToEvent,
+} from '../lib/bilingualBibleQuiz';
+import {
   clearStoredHostAuth,
   cn,
   exportLeaderboardToCsv,
@@ -53,6 +59,7 @@ export function HostPage() {
   const [newCode, setNewCode] = useState(() => generateRoomCode());
   const [newPin, setNewPin] = useState(DEFAULT_HOST_PIN);
   const [newTeams, setNewTeams] = useState('Left Wing, Right Wing, Youth, Family');
+  const [newBankPreset, setNewBankPreset] = useState<'none' | 'full22' | 'picture12' | 'harder10'>('full22');
   const [creating, setCreating] = useState(false);
 
   // PIN unlock state for selected event
@@ -136,6 +143,13 @@ export function HostPage() {
       });
       if (error) throw error;
       const created = data as EventRecord;
+      if (newBankPreset === 'full22') {
+        await importQuizBankToEvent(created.id, newPin.trim(), FULL_22_BIBLE_QUIZ, 0);
+      } else if (newBankPreset === 'picture12') {
+        await importQuizBankToEvent(created.id, newPin.trim(), BILINGUAL_BIBLE_QUIZ, 0);
+      } else if (newBankPreset === 'harder10') {
+        await importQuizBankToEvent(created.id, newPin.trim(), HARDER_BIBLE_QUIZ, 0);
+      }
       saveStoredHostAuth({ eventId: created.id, pin: newPin.trim() });
       setVerifiedPin(newPin.trim());
       navigate(`/host/${created.id}`);
@@ -406,6 +420,26 @@ export function HostPage() {
                   onChange={(e) => setNewTeams(e.target.value)}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Pre-load Bilingual Quiz Bank (EN &amp; മലയാളം)
+                </label>
+                <select
+                  value={newBankPreset}
+                  onChange={(e) =>
+                    setNewBankPreset(
+                      e.target.value as 'none' | 'full22' | 'picture12' | 'harder10'
+                    )
+                  }
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                >
+                  <option value="full22">Full 22-Question Quiz (Q1–Q12 Picture + Q13–Q22 Harder)</option>
+                  <option value="picture12">Picture-Clue Rounds Only (Q1–Q12)</option>
+                  <option value="harder10">Harder Scripture Challenge Only (Q13–Q22)</option>
+                  <option value="none">Empty Event (Add Questions Manually)</option>
+                </select>
               </div>
 
               {authError && (
