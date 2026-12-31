@@ -17,6 +17,7 @@ import { ParticipantQuizView } from '../components/participant/ParticipantQuizVi
 import { ParticipantWallView } from '../components/participant/ParticipantWallView';
 import { ParticipantBlessingView } from '../components/participant/ParticipantBlessingView';
 import { LeaderboardPodium } from '../components/LeaderboardPodium';
+import { Footer } from '../components/Footer';
 
 export function ParticipantPage() {
   const { code: routeCode } = useParams<{ code?: string }>();
@@ -343,6 +344,7 @@ export function ParticipantPage() {
           </div>
         )}
       </main>
+      <Footer className="pt-8" />
     </div>
   );
 }

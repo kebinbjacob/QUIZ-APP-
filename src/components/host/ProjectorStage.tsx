@@ -24,6 +24,7 @@ import { useCountdown } from '../../hooks/useCountdown';
 import { CountdownTimer } from '../CountdownTimer';
 import { CorrectWinnersBanner } from '../CorrectWinnersBanner';
 import { LeaderboardPodium } from '../LeaderboardPodium';
+import { Footer } from '../Footer';
 
 interface ProjectorStageProps {
   event: EventRecord;
@@ -465,6 +466,7 @@ export function ProjectorStage({
           </div>
         )}
       </div>
+      <Footer className="pt-4 pb-0 border-t border-slate-800/60" />
     </div>
   );
 }

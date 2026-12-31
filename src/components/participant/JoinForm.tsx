@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles, Users, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { EventRecord } from '../../types/database';
 import { cn } from '../../lib/utils';
+import { Footer } from '../Footer';
 
 interface JoinFormProps {
   initialCode?: string;
@@ -212,7 +213,7 @@ export function JoinForm({ initialCode = '', onJoin }: JoinFormProps) {
         </form>
       </div>
 
-      <div className="max-w-md w-full mx-auto pt-6 pb-2 text-center">
+      <div className="max-w-md w-full mx-auto pt-6 pb-2 text-center space-y-2">
         <Link
           to="/host"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-amber-300 transition-colors"
@@ -220,6 +221,7 @@ export function JoinForm({ initialCode = '', onJoin }: JoinFormProps) {
           <ShieldCheck className="h-4 w-4" />
           Host / MC Control Panel
         </Link>
+        <Footer className="py-1" />
       </div>
     </div>
   );

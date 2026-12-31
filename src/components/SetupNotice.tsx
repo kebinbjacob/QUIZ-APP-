@@ -1,4 +1,5 @@
 import { AlertTriangle, Database, Terminal } from 'lucide-react';
+import { Footer } from './Footer';
 
 export function SetupNotice() {
   return (
@@ -41,6 +42,7 @@ export function SetupNotice() {
             </p>
           </div>
         </div>
+        <Footer className="pt-2 pb-0" />
       </div>
     </div>
   );

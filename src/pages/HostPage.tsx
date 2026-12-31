@@ -40,6 +40,7 @@ import { SetupNotice } from '../components/SetupNotice';
 import { ProjectorStage } from '../components/host/ProjectorStage';
 import { QuestionManager } from '../components/host/QuestionManager';
 import { ModerationQueue } from '../components/host/ModerationQueue';
+import { Footer } from '../components/Footer';
 
 const MODES: { id: EventMode; label: string }[] = [
   { id: 'lobby', label: 'Lobby' },
@@ -512,6 +513,7 @@ export function HostPage() {
             </div>
           </div>
         </div>
+        <Footer className="pt-8" />
       </div>
     );
   }
@@ -892,6 +894,7 @@ export function HostPage() {
           />
         </div>
       </main>
+      <Footer className="pt-8" />
     </div>
   );
 }
