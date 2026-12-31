@@ -70,6 +70,12 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
     }
   }, [eventId]);
 
+  const fetchEventOnly = useCallback(async () => {
+    if (!eventId) return;
+    const { data } = await supabase.from('events').select('*').eq('id', eventId).maybeSingle();
+    if (data) setEvent(data as EventRecord);
+  }, [eventId]);
+
   const fetchQuestions = useCallback(async () => {
     if (!eventId) return;
     const { data } = await supabase
@@ -91,6 +97,12 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
     if (data) setParticipants(data as ParticipantRecord[]);
   }, [eventId]);
 
+  const fetchResponses = useCallback(async () => {
+    if (!eventId) return;
+    const { data } = await supabase.from('responses').select('*').eq('event_id', eventId);
+    if (data) setResponses(data as ResponseRecord[]);
+  }, [eventId]);
+
   const fetchApprovedSubmissions = useCallback(async () => {
     if (!eventId) return;
     const { data } = await supabase
@@ -105,6 +117,52 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
   useEffect(() => {
     void fetchAll();
   }, [fetchAll]);
+
+  // If the host switches to a newly added question not yet in local cache, fetch questions immediately
+  useEffect(() => {
+    if (!event?.current_item_id) return;
+    if (!questions.some((q) => q.id === event.current_item_id)) {
+      void fetchQuestions();
+    }
+  }, [event?.current_item_id, questions, fetchQuestions]);
+
+  // Lightweight fallback sync for church Wi-Fi drops / mobile sleep / Realtime delays
+  useEffect(() => {
+    if (!eventId) return;
+
+    const syncLiveState = () => {
+      void Promise.all([
+        fetchEventOnly(),
+        fetchResponses(),
+        fetchParticipants(),
+        fetchApprovedSubmissions(),
+      ]);
+    };
+
+    const interval = setInterval(syncLiveState, 2500);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        syncLiveState();
+        void fetchQuestions();
+      }
+    };
+
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
+  }, [
+    eventId,
+    fetchEventOnly,
+    fetchResponses,
+    fetchParticipants,
+    fetchApprovedSubmissions,
+    fetchQuestions,
+  ]);
 
   useEffect(() => {
     if (!eventId) return;
@@ -141,6 +199,8 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
                 }
               : prev
           );
+          void fetchResponses();
+          void fetchParticipants();
         } else if (msg.type === 'mode_change') {
           setEvent((prev) =>
             prev
@@ -163,6 +223,12 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
           void fetchApprovedSubmissions();
         } else if (msg.type === 'questions_updated') {
           void fetchQuestions();
+        } else if (msg.type === 'response_submitted') {
+          void fetchResponses();
+          void fetchParticipants();
+        } else if (msg.type === 'submission_added') {
+          void fetchApprovedSubmissions();
+          window.dispatchEvent(new CustomEvent('sanctuary-submission-added'));
         }
       })
       // 2. Postgres Changes on events
@@ -175,7 +241,15 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
           }
         }
       )
-      // 3. Postgres Changes on participants
+      // 3. Postgres Changes on questions
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'questions', filter: `event_id=eq.${eventId}` },
+        () => {
+          void fetchQuestions();
+        }
+      )
+      // 4. Postgres Changes on participants
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'participants', filter: `event_id=eq.${eventId}` },
@@ -199,7 +273,7 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
           }
         }
       )
-      // 4. Postgres Changes on responses
+      // 5. Postgres Changes on responses
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'responses', filter: `event_id=eq.${eventId}` },
@@ -220,7 +294,7 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
           }
         }
       )
-      // 5. Postgres Changes on submissions (approved wall & blessings)
+      // 6. Postgres Changes on submissions (approved wall & blessings)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'submissions', filter: `event_id=eq.${eventId}` },
@@ -248,7 +322,7 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [eventId, fetchApprovedSubmissions, fetchParticipants, fetchQuestions]);
+  }, [eventId, fetchApprovedSubmissions, fetchParticipants, fetchQuestions, fetchResponses]);
 
   const sendBroadcast = useCallback(async (payload: BroadcastSyncPayload) => {
     if (!channelRef.current) return;
@@ -287,6 +361,7 @@ export function useEventSync({ eventId, participantId }: UseEventSyncOptions) {
     refreshAll: fetchAll,
     refreshQuestions: fetchQuestions,
     refreshParticipants: fetchParticipants,
+    refreshResponses: fetchResponses,
     sendBroadcast,
   };
 }

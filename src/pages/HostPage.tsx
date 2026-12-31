@@ -678,7 +678,13 @@ export function HostPage() {
               <button
                 type="button"
                 onClick={() => void handleStartTimer()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-2 text-xs font-extrabold text-slate-950"
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-2 text-xs font-extrabold text-slate-950',
+                  (event.current_mode === 'quiz' || event.current_mode === 'poll') &&
+                    currentQuestion &&
+                    event.round_state === 'waiting' &&
+                    'ring-2 ring-emerald-300 animate-pulse'
+                )}
               >
                 <Play className="h-3.5 w-3.5" /> Start Timer
               </button>

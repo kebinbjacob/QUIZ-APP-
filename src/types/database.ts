@@ -77,7 +77,14 @@ export interface StoredParticipantSession {
 }
 
 export interface BroadcastSyncPayload {
-  type: 'round_start' | 'round_reveal' | 'mode_change' | 'blessings_distributed' | 'questions_updated';
+  type:
+    | 'round_start'
+    | 'round_reveal'
+    | 'mode_change'
+    | 'blessings_distributed'
+    | 'questions_updated'
+    | 'response_submitted'
+    | 'submission_added';
   mode?: EventMode;
   itemId?: string | null;
   roundState?: RoundState;

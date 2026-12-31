@@ -8,12 +8,14 @@ interface ParticipantWallViewProps {
   event: EventRecord;
   participant: ParticipantRecord;
   submissions: SubmissionRecord[];
+  onSubmissionSent?: () => void;
 }
 
 export function ParticipantWallView({
   event,
   participant,
   submissions,
+  onSubmissionSent,
 }: ParticipantWallViewProps) {
   const [wallType, setWallType] = useState<'gratitude' | 'prayer'>('gratitude');
   const [content, setContent] = useState('');
@@ -49,6 +51,7 @@ export function ParticipantWallView({
       if (insertErr) throw insertErr;
       setContent('');
       setSentCount((c) => c + 1);
+      onSubmissionSent?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to send submission.');
     } finally {

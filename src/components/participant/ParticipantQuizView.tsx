@@ -150,6 +150,15 @@ export function ParticipantQuizView({
         )}
       </div>
 
+      {/* Status Banner when waiting for host to press Start Timer */}
+      {!existingResponse && event.round_state === 'waiting' && (
+        <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-center">
+          <p className="text-sm font-bold text-amber-200">
+            Get Ready! Answer buttons unlock as soon as the Host clicks Start Timer.
+          </p>
+        </div>
+      )}
+
       {/* Feedback Banner when locked in or revealed */}
       {existingResponse && !isRevealed && (
         <motion.div

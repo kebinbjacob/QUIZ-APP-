@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface UseCountdownOptions {
   startedAt: string | null;
@@ -15,9 +15,22 @@ export function useCountdown({
 }: UseCountdownOptions) {
   const [remainingMs, setRemainingMs] = useState<number>(durationSec * 1000);
   const [expiredTriggered, setExpiredTriggered] = useState(false);
+  const anchorMsRef = useRef<number | null>(null);
+  const prevStartedAtRef = useRef<string | null>(null);
 
   useEffect(() => {
     setExpiredTriggered(false);
+    if (startedAt !== prevStartedAtRef.current) {
+      prevStartedAtRef.current = startedAt;
+      if (startedAt) {
+        const serverStart = new Date(startedAt).getTime();
+        const now = Date.now();
+        // Compensate for mobile vs host/server clock skew (>5s difference)
+        anchorMsRef.current = Math.abs(now - serverStart) > 5000 ? now : serverStart;
+      } else {
+        anchorMsRef.current = null;
+      }
+    }
   }, [startedAt, durationSec, isActive]);
 
   useEffect(() => {
@@ -26,11 +39,11 @@ export function useCountdown({
       return;
     }
 
-    const startMs = new Date(startedAt).getTime();
+    const startMs = anchorMsRef.current ?? new Date(startedAt).getTime();
     const totalMs = Math.max(1000, durationSec * 1000);
 
     const tick = () => {
-      const elapsed = Date.now() - startMs;
+      const elapsed = Math.max(0, Date.now() - startMs);
       const left = Math.max(0, totalMs - elapsed);
       setRemainingMs(left);
       if (left <= 0 && !expiredTriggered) {

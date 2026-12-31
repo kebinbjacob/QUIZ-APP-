@@ -40,6 +40,7 @@ export function ParticipantPage() {
     loading,
     setResponses,
     refreshParticipants,
+    sendBroadcast,
   } = useEventSync({
     eventId: session?.event_id || null,
     participantId: session?.session_id || null,
@@ -148,6 +149,10 @@ export function ParticipantPage() {
       return [...prev, resp];
     });
     void refreshParticipants();
+    void sendBroadcast({
+      type: 'response_submitted',
+      itemId: resp.question_id,
+    });
   };
 
   if (!session) {
@@ -267,6 +272,7 @@ export function ParticipantPage() {
             event={event}
             participant={activeParticipant}
             submissions={submissions}
+            onSubmissionSent={() => void sendBroadcast({ type: 'submission_added' })}
           />
         )}
 
@@ -276,6 +282,7 @@ export function ParticipantPage() {
             participant={activeParticipant}
             submissions={submissions}
             onRefreshParticipant={refreshParticipants}
+            onSubmissionSent={() => void sendBroadcast({ type: 'submission_added' })}
           />
         )}
 

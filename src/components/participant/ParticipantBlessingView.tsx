@@ -10,6 +10,7 @@ interface ParticipantBlessingViewProps {
   participant: ParticipantRecord;
   submissions: SubmissionRecord[];
   onRefreshParticipant: () => Promise<void>;
+  onSubmissionSent?: () => void;
 }
 
 export function ParticipantBlessingView({
@@ -17,6 +18,7 @@ export function ParticipantBlessingView({
   participant,
   submissions,
   onRefreshParticipant,
+  onSubmissionSent,
 }: ParticipantBlessingViewProps) {
   const [blessingText, setBlessingText] = useState('');
   const [anonymous, setAnonymous] = useState(false);
@@ -49,6 +51,7 @@ export function ParticipantBlessingView({
       if (insertErr) throw insertErr;
       setBlessingText('');
       setSubmitted(true);
+      onSubmissionSent?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to send blessing.');
     } finally {

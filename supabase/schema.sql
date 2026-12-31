@@ -141,6 +141,13 @@ begin
   ) then
     alter publication supabase_realtime add table public.submissions;
   end if;
+
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'questions'
+  ) then
+    alter publication supabase_realtime add table public.questions;
+  end if;
 end $$;
 
 -- ============================================================================

@@ -53,12 +53,18 @@ export function ModerationQueue({
       )
       .subscribe();
 
+    const onBroadcastSubmission = () => {
+      void fetchAllSubmissions();
+    };
+    window.addEventListener('sanctuary-submission-added', onBroadcastSubmission);
+
     const interval = setInterval(() => {
       void fetchAllSubmissions();
-    }, 6000);
+    }, 4000);
 
     return () => {
       clearInterval(interval);
+      window.removeEventListener('sanctuary-submission-added', onBroadcastSubmission);
       void supabase.removeChannel(channel);
     };
   }, [eventId, fetchAllSubmissions]);
